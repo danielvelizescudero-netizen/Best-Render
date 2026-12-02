@@ -1,0 +1,33 @@
+
+name: Beast Render Android32
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Extraer Beast Render
+        run: |
+          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+          unzip -q "$ZIP" -d .
+
+      - name: Compilar Android 32 bits
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Android32
+          path: BeastRender
+
+      - name: Guardar instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeastRender-Android32
+          path: ${{ steps.build.outputs.build-output }}/*.geode
+          if-no-files-found: error
