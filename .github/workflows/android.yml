@@ -17,7 +17,30 @@ jobs:
         run: |
           ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
           unzip -oq "$ZIP" -d .
-      - name: Compilar Android 32 bits
+
+      - name: Corregir CMake de Geode
+        run: |
+          cat > BeastRender/CMakeLists.txt <<'EOF'
+          cmake_minimum_required(VERSION 3.21)
+          set(CMAKE_CXX_STANDARD 23)
+          set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+          project(BeastRender VERSION 0.3.0)
+
+          add_library(${PROJECT_NAME} SHARED
+              src/main.cpp
+          )
+
+          if (NOT DEFINED ENV{GEODE_SDK})
+              message(FATAL_ERROR "GEODE_SDK not found")
+          endif()
+
+          add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
+
+          setup_geode_mod(${PROJECT_NAME})
+          EOF
+
+      - name: Compilar Android32
         id: build
         uses: geode-sdk/build-geode-mod@main
         with:
@@ -28,5 +51,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BeastRender-Android32
-          path: ${{ steps.build.outputs.build-output }}/*.geode
+          path: BeastRender/build-android32/*.geode
           if-no-files-found: error
+          
