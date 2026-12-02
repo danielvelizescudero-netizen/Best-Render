@@ -16,8 +16,7 @@ jobs:
       - name: Extraer Beast Render
         run: |
           ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
-          unzip -q "$ZIP" -d .
-
+          unzip -oq "$ZIP" -d .
       - name: Compilar Android 32 bits
         id: build
         uses: geode-sdk/build-geode-mod@main
